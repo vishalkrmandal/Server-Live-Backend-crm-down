@@ -10,7 +10,7 @@ class NotificationTriggers {
     async handleAccountCreated(accountData) {
         try {
             const { user, mt5Account, accountType, leverage } = accountData;
-
+            console.log('Handling account created notification for user:', user);
             // Notify the client
             await this.notificationService.createNotification({
                 recipients: user,
