@@ -5,16 +5,20 @@ const axios = require('axios');
 require('dotenv').config();
 
 // Helper function to generate a random MT5 account with format YYMMDD + 3 random digits
+// const generateRandomMT5Account = () => {
+//     const today = new Date();
+//     const formattedDate = today.getFullYear().toString().slice(-2) +  // Last 2 digits of year
+//         String(today.getMonth() + 1).padStart(2, '0') + // Month (01-12)
+//         String(today.getDate()).padStart(2, '0'); // Date (01-31)
+
+//     // Generate random 3-digit number (100-999)
+//     const randomDigits = String(Math.floor(Math.random() * 900) + 100);
+
+//     return formattedDate + randomDigits;
+// };
+
 const generateRandomMT5Account = () => {
-    const today = new Date();
-    const formattedDate = today.getFullYear().toString().slice(-2) +  // Last 2 digits of year
-        String(today.getMonth() + 1).padStart(2, '0') + // Month (01-12)
-        String(today.getDate()).padStart(2, '0'); // Date (01-31)
-
-    // Generate random 3-digit number (100-999)
-    const randomDigits = String(Math.floor(Math.random() * 900) + 100);
-
-    return formattedDate + randomDigits;
+    return Math.floor(Math.random() * 900000) + 100000; // Generates a random 6-digit number
 };
 
 // @desc    Create a new trading account
@@ -161,7 +165,8 @@ exports.createAccount = async (req, res) => {
 // @access  Private
 exports.getAccounts = async (req, res) => {
     try {
-        const accounts = await Account.find({ user: req.user.id });
+        const accounts = await Account.find({ user: req.user.id })
+            .sort({ createdAt: -1 }); // Sort by creation date, newest first
 
         res.status(200).json({
             success: true,
