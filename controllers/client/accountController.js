@@ -26,7 +26,17 @@ const generateRandomMT5Account = () => {
 // @access  Private
 exports.createAccount = async (req, res) => {
     try {
-        const { leverage, accountType, platform } = req.body;
+        const {
+            leverage,
+            accountType,
+            platform,
+            customMT5Account,
+            mt5Account,
+            customPasswords,
+            investorPassword,
+            masterPassword
+        } = req.body;
+
         console.log("Req.body:", req.body);
 
         // Get user details
@@ -53,22 +63,37 @@ exports.createAccount = async (req, res) => {
         const accountName = group.name;
         console.log("accountName:", accountName);
 
-        // Generate a random MT5 account number
-        const mt5Account = generateRandomMT5Account();
+        // Generate or use custom MT5 account based on checkbox
+        let finalMT5Account;
+        if (customMT5Account && mt5Account) {
+            finalMT5Account = mt5Account;
 
-        // Check if account already exists in our database
-        const existingAccount = await Account.findOne({ mt5Account });
-        if (existingAccount) {
-            return res.status(409).json({
-                success: false,
-                message: 'Account number already exists. Please try again.'
-            });
+            // Check if custom account already exists in our database
+            const existingAccount = await Account.findOne({ mt5Account: finalMT5Account });
+            if (existingAccount) {
+                return res.status(409).json({
+                    success: false,
+                    message: 'This MT5 account number already exists. Please use a different number.'
+                });
+            }
+        } else {
+            // Generate a random MT5 account number
+            finalMT5Account = generateRandomMT5Account();
+
+            // Check if generated account already exists in our database (rare but possible)
+            const existingAccount = await Account.findOne({ mt5Account: finalMT5Account });
+            if (existingAccount) {
+                return res.status(409).json({
+                    success: false,
+                    message: 'Generated account number already exists. Please try again.'
+                });
+            }
         }
 
         // Create payload for external API
         const externalAPIPayload = {
             Manager_Index: process.env.Manager_Index || "3",
-            MT5Account: mt5Account,
+            MT5Account: finalMT5Account,
             Name: name,
             Leverage: leverage,
             Group_Name: accountType
@@ -113,10 +138,62 @@ exports.createAccount = async (req, res) => {
             });
         }
 
+        // Get initial passwords from external API response
         const externalAPIResult = {
             investor_pwd: externalAPIResponse.data.Investor_Pwd,
             master_pwd: externalAPIResponse.data.Master_Pwd
         };
+
+        // Handle custom passwords if provided
+        if (customPasswords && investorPassword && masterPassword) {
+            console.log("Setting custom passwords...");
+
+            try {
+                // Update investor password
+                const investorResponse = await axios.get(
+                    `${process.env.MT5_API_URL}/ChangeInvesterPassword`,
+                    {
+                        params: {
+                            Manager_Index: process.env.Manager_Index || "3",
+                            Account: finalMT5Account,
+                            password: investorPassword
+                        }
+                    }
+                );
+
+                if (investorResponse.data.status === 'success') {
+                    externalAPIResult.investor_pwd = investorPassword;
+                    console.log("Investor password updated successfully");
+                } else {
+                    console.error('Failed to set custom investor password:', investorResponse.data);
+                    // Continue with default password from account creation
+                }
+
+                // Update master password
+                const masterResponse = await axios.get(
+                    `${process.env.MT5_API_URL}/ChangeMasterPassword`,
+                    {
+                        params: {
+                            Manager_Index: process.env.Manager_Index || "3",
+                            Account: finalMT5Account,
+                            password: masterPassword
+                        }
+                    }
+                );
+
+                if (masterResponse.data.status === 'success') {
+                    externalAPIResult.master_pwd = masterPassword;
+                    console.log("Master password updated successfully");
+                } else {
+                    console.error('Failed to set custom master password:', masterResponse.data);
+                    // Continue with default password from account creation
+                }
+            } catch (passwordError) {
+                console.error('Error setting custom passwords:', passwordError);
+                // Continue with account creation using default passwords from external API
+                console.log("Continuing with default passwords due to password update error");
+            }
+        }
 
         // Create account in the database
         const account = await Account.create({
@@ -132,7 +209,7 @@ exports.createAccount = async (req, res) => {
             balance: 0,
             equity: 0,
             status: true,
-            managerIndex: process.env.Manager_Index || "3"
+            managerIndex: process.env.Manager_Index || "14"
         });
 
         // Populate user data for notifications

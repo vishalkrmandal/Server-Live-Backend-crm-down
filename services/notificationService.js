@@ -233,8 +233,23 @@ class NotificationService {
                     .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px; }
                     .notification-badge { background: #28a745; color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; display: inline-block; margin-bottom: 20px; }
                     .details { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea; }
-                    .footer { text-align: center; margin-top: 30px; color: #666; font-size: 14px; }
-                </style>
+                    .footer { 
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                        color: white; 
+                        padding: 5px; 
+                        text-align: center;
+                        border-radius: 0 0 10px 10px; 
+                        font-size: 14px; 
+                    }
+                    .footer a { color: rgba(255, 255, 255, 0.7); text-decoration: none; }
+                    .footer p { margin: 8px 0; }
+                    .footer .company-info { color: rgba(255, 255, 255, 0.8); font-size: 13px; }
+                    .footer .copyright { color: rgba(255, 255, 255, 0.9); font-weight: 500; margin-top: 15px; }
+                    .warning { background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px; margin: 20px 0; }
+                    .warning-text { color: #856404; margin: 0; }
+                    .support-info { background: #e7f3ff; border: 1px solid #b3d9ff; padding: 15px; border-radius: 5px; margin: 10px 0; }
+                    .support-text { color: #004085; margin: 0; }
+              </style>
             </head>
             <body>
                 <div class="container">
@@ -246,10 +261,18 @@ class NotificationService {
                         <div class="notification-badge">${type.replace('_', ' ').toUpperCase()}</div>
                         <h2>Hi ${userName}!</h2>
                         ${content}
-                        <div class="footer">
-                            <p>This is an automated notification from Kiteforex CRM.</p>
-                            <p>If you have any questions, please contact our support team.</p>
+                        <div class="warning">
+                            <p class="warning-text">⚠️ <strong>HIGH RISK WARNING:</strong> Foreign exchange trading carries a high level of risk that may not be suitable for all investors. Leverage creates additional risk and loss exposure. Before you decide to trade foreign exchange, carefully consider your investment objectives, experience level, and risk tolerance. You could lose some or all of your initial investment. Do not invest money that you cannot afford to lose. Educate yourself on the risks associated with foreign exchange trading, and seek advice from an independent financial or tax advisor if you have any questions. Any data and information is provided 'as is' solely for informational purposes, and is not intended for trading purposes or advice. Past performance is not indicative of future results.</p>
                         </div>
+                        <div class="support-info">
+                            <p class="support-text">📞 <strong>Need Help?</strong></p>
+                            <p class="support-text">Email: <a href="mailto:support@kiteforex.com">support@kiteforex.com</a></p>
+                            <p class="support-text">This is an automatically generated email please do not reply to this email. If you face any issues, please contact us.</p>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <p class="company-info">Website: <a href="https://kiteforex.com">kiteforex.com</a> | E-mail: <a href="mailto:support@kiteforex.com">support@kiteforex.com</a></p>
+                        <p class="copyright">© 2025 Kiteforex CRM. All Rights Reserved.</p>
                     </div>
                 </div>
             </body>
@@ -274,14 +297,28 @@ class NotificationService {
 
             case 'deposit_status':
                 const statusColor = data.status === 'Approved' ? '#28a745' : data.status === 'Rejected' ? '#dc3545' : '#ffc107';
-                return baseTemplate(`
+                const statusEmoji = data.status === 'Approved' ? '🎉' : data.status === 'Rejected' ? '❌' : '⏳';
+                const statusMessage = data.status === 'Approved' ?
+                    'Your recent deposit has been successfully approved and credited to your account.' :
+                    'Unfortunately, your recent deposit request could not be processed.';
+
+                return baseTemplate(` 
+                    <p>${statusMessage} ${statusEmoji}</p>
                     <p>${message}</p>
                     <div class="details">
-                        <h3>💰 Deposit Information</h3>
-                        <p><strong>Amount:</strong> $${data.amount || 'N/A'}</p>
-                        <p><strong>Status:</strong> <span style="color: ${statusColor}; font-weight: bold;">${data.status || 'N/A'}</span></p>
+                        <h3>💰 Deposit ${data.status}</h3>
+                        <p><strong>Deposit Amount:</strong> $${data.amount || 'N/A'}</p>
+                        <p><strong>Transaction ID:</strong> ${data.transactionId || 'N/A'}</p>
                         <p><strong>Payment Method:</strong> ${data.paymentMethod || 'N/A'}</p>
+                        <p><strong>Date ${data.status === 'Approved' ? 'Processed' : ''}:</strong> ${data.dateProcessed || data.date || 'N/A'}</p>
+                        <p><strong>Status:</strong> <span style="color: ${statusColor}; font-weight: bold;">${data.status || 'N/A'}</span></p>
+                        ${data.status === 'Rejected' && data.rejectionReason ? `<p><strong>Reason for Rejection:</strong> <span style="color: #dc3545;">${data.rejectionReason}</span></p>` : ''}
                     </div>
+                    ${data.status === 'Approved' ?
+                        '<div style="background: #d4edda; border: 1px solid #c3e6cb; padding: 15px; border-radius: 5px; margin: 20px 0;"><p style="margin: 0; color: #155724;">You may now continue enjoying our services with your updated balance.</p></div>' :
+                        data.status === 'Rejected' ?
+                            '<div style="background: #f8d7da; border: 1px solid #f5c6cb; padding: 15px; border-radius: 5px; margin: 20px 0;"><p style="margin: 0; color: #721c24;">Please review the above details and resubmit your request. If you believe this is an error, kindly reach out to our support team for assistance.</p></div>' : ''
+                    }
                 `);
 
             case 'ticket_update':
