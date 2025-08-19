@@ -144,6 +144,9 @@ exports.createAccount = async (req, res) => {
             master_pwd: externalAPIResponse.data.Master_Pwd
         };
 
+        console.log("final mt5account:", finalMT5Account);
+
+        console.log("External API Result:", externalAPIResult);
         // Handle custom passwords if provided
         if (customPasswords && investorPassword && masterPassword) {
             console.log("Setting custom passwords...");
@@ -198,7 +201,7 @@ exports.createAccount = async (req, res) => {
         // Create account in the database
         const account = await Account.create({
             user: req.user.id,
-            mt5Account,
+            mt5Account: finalMT5Account,
             name,
             leverage,
             groupName: accountType,
@@ -211,7 +214,7 @@ exports.createAccount = async (req, res) => {
             status: true,
             managerIndex: process.env.Manager_Index || "14"
         });
-
+        console.log("Account created:", account);
         // Populate user data for notifications
         await account.populate('user', 'firstname lastname email');
 
