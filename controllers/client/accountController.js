@@ -80,6 +80,8 @@ exports.createAccount = async (req, res) => {
             // Generate a random MT5 account number
             finalMT5Account = generateRandomMT5Account();
 
+            console.log("Generated MT5 Account:", finalMT5Account);
+
             // Check if generated account already exists in our database (rare but possible)
             const existingAccount = await Account.findOne({ mt5Account: finalMT5Account });
             if (existingAccount) {
@@ -98,6 +100,8 @@ exports.createAccount = async (req, res) => {
             Leverage: leverage,
             Group_Name: accountType
         };
+
+        console.log("External API Payload:", externalAPIPayload);
 
         // Call external API to create account
         let externalAPIResponse;
