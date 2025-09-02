@@ -31,7 +31,7 @@ class EmailService {
             }
 
             const mailOptions = {
-                from: `"Kiteforex" <${config.EMAIL_FROM}>`,
+                from: `"FXEdge" <${config.EMAIL_FROM}>`,
                 to,
                 subject,
                 html,

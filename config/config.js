@@ -13,6 +13,6 @@ module.exports = {
     SMTP_USER: process.env.SMTP_USER,
     SMTP_PASS: process.env.SMTP_PASS,
     EMAIL_FROM: process.env.EMAIL_FROM,
-    CLIENT_URL: process.env.CLIENT_URL || 'https://crm.kiteforex.com',
-    SERVER_URL: process.env.SERVER_URL || 'https://kiteforex.testcrm.top'
+    CLIENT_URL: process.env.CLIENT_URL || 'https://crm.fxedge.in',
+    SERVER_URL: process.env.SERVER_URL || 'https://fxedge.testcrm.top'
 };

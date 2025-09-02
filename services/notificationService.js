@@ -254,7 +254,7 @@ class NotificationService {
             <body>
                 <div class="container">
                     <div class="header">
-                        <h1>🔔 Kiteforex Notification</h1>
+                        <h1>🔔 FXEdge Notification</h1>
                         <p>Important update for your account</p>
                     </div>
                     <div class="content">
@@ -266,13 +266,13 @@ class NotificationService {
                         </div>
                         <div class="support-info">
                             <p class="support-text">📞 <strong>Need Help?</strong></p>
-                            <p class="support-text">Email: <a href="mailto:support@kiteforex.com">support@kiteforex.com</a></p>
+                            <p class="support-text">Email: <a href="mailto:info@FXEdge.in">info@FXEdge.in</a></p>
                             <p class="support-text">This is an automatically generated email please do not reply to this email. If you face any issues, please contact us.</p>
                         </div>
                     </div>
                     <div class="footer">
-                        <p class="company-info">Website: <a href="https://kiteforex.com">kiteforex.com</a> | E-mail: <a href="mailto:support@kiteforex.com">support@kiteforex.com</a></p>
-                        <p class="copyright">© 2025 Kiteforex CRM. All Rights Reserved.</p>
+                        <p class="company-info">Website: <a href="https://FXEdge.in">FXEdge.in</a> | E-mail: <a href="mailto:support@FXEdge.in">support@FXEdge.in</a></p>
+                        <p class="copyright">© 2025 FXEdge CRM. All Rights Reserved.</p>
                     </div>
                 </div>
             </body>
