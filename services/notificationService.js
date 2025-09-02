@@ -254,7 +254,7 @@ class NotificationService {
             <body>
                 <div class="container">
                     <div class="header">
-                        <h1>🔔 Kiteforex CRM Notification</h1>
+                        <h1>🔔 Kiteforex Notification</h1>
                         <p>Important update for your account</p>
                     </div>
                     <div class="content">
