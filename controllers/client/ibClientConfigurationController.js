@@ -5,6 +5,8 @@ const IBWithdrawal = require('../../models/IBWithdrawal');
 const IBConfiguration = require('../../models/admin/IBAdminConfiguration');
 const User = require('../../models/User');
 const crypto = require('crypto');
+const Account = require('../../models/client/Account'); // Add this line with other imports
+
 
 // @desc    Create a new IB referral code (or activate existing pending one)
 // @route   POST /api/ibclients/ib-configurations/create
@@ -362,6 +364,22 @@ exports.getPartnersList = async (req, res) => {
 
                 const totalEarned = earned.length > 0 ? earned[0].total : 0;
 
+
+                // Get account data for this partner
+                const accountData = await Account.aggregate([
+                    { $match: { user: partner.userId._id } },
+                    {
+                        $group: {
+                            _id: null,
+                            totalBalance: { $sum: "$balance" },
+                            totalEquity: { $sum: "$equity" }
+                        }
+                    }
+                ]);
+
+                const totalBalance = accountData.length > 0 ? accountData[0].totalBalance : 0;
+                const totalEquity = accountData.length > 0 ? accountData[0].totalEquity : 0;
+
                 return {
                     _id: partner._id,
                     userId: partner.userId,
@@ -369,6 +387,8 @@ exports.getPartnersList = async (req, res) => {
                     level: partner.level, // This is now the normalized level
                     totalVolume,
                     totalEarned,
+                    totalBalance,
+                    totalEquity,
                     createdAt: partner.createdAt
                 };
             } catch (error) {
@@ -380,6 +400,8 @@ exports.getPartnersList = async (req, res) => {
                     level: partner.level,
                     totalVolume: 0,
                     totalEarned: 0,
+                    totalBalance: 0,
+                    totalEquity: 0,
                     createdAt: partner.createdAt
                 };
             }
