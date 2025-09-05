@@ -321,7 +321,7 @@ exports.getPartnersList = async (req, res) => {
 
         console.log('IB Configuration:', ibConfiguration);
         if (!ibConfiguration) {
-            return res.status(200).json({
+            return res.status(204).json({
                 success: false,
                 message: 'No IB configuration found. Please create your referral code first.'
             });

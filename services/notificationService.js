@@ -297,13 +297,9 @@ class NotificationService {
 
             case 'deposit_status':
                 const statusColor = data.status === 'Approved' ? '#28a745' : data.status === 'Rejected' ? '#dc3545' : '#ffc107';
-                const statusEmoji = data.status === 'Approved' ? '🎉' : data.status === 'Rejected' ? '❌' : '⏳';
-                const statusMessage = data.status === 'Approved' ?
-                    'Your recent deposit has been successfully approved and credited to your account.' :
-                    'Unfortunately, your recent deposit request could not be processed.';
+                console.log('Deposit status data:', data);
+                return baseTemplate(`
 
-                return baseTemplate(` 
-                    <p>${statusMessage} ${statusEmoji}</p>
                     <p>${message}</p>
                     <div class="details">
                         <h3>💰 Deposit ${data.status}</h3>
