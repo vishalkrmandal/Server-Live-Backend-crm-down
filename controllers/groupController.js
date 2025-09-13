@@ -95,9 +95,14 @@ exports.deleteGroup = async (req, res, next) => {
 exports.getMt5Groups = async (req, res, next) => {
     try {
         const managerIndex = process.env.Manager_Index;
-        const mt5ApiUrl = process.env.MT5_API_URL;
+        const mt5ApiUrl = process.env.MT5_API_TEST_URL;
+        const mt5ApiKey = process.env.MT5_API_KEY;
 
-        const response = await axios.get(`${mt5ApiUrl}/GetGroups?Manager_Index=${managerIndex}`);
+        const response = await axios.get(`${mt5ApiUrl}/GetGroups?Manager_Index=${managerIndex}`, {
+            headers: {
+                'Authorization': `Bearer ${mt5ApiKey}`
+            }
+        });
         res.status(200).json({
             success: true,
             data: response.data
