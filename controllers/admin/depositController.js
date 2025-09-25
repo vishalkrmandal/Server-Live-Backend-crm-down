@@ -279,6 +279,104 @@ exports.getDepositById = async (req, res) => {
     }
 };
 
+
+
+//temperory
+
+// Approve deposit with direct database save (bypassing external API)
+// exports.approveDeposit = async (req, res) => {
+//     try {
+//         const { bonus, remarks } = req.body;
+
+//         // Find the deposit and populate account data
+//         let deposit = await Deposit.findById(req.params.id).populate('account');
+
+//         if (!deposit) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: 'Deposit not found'
+//             });
+//         }
+
+//         const totalAmount = deposit.amount + (bonus || 0);
+
+//         console.log('Processing deposit approval (direct save):', {
+//             depositId: deposit._id,
+//             mt5Account: deposit.account.mt5Account,
+//             originalAmount: deposit.amount,
+//             bonus: bonus || 0,
+//             totalAmount: totalAmount
+//         });
+
+//         // Calculate new balance and equity directly
+//         const currentBalance = deposit.account.balance || 0;
+//         const currentEquity = deposit.account.equity || 0;
+
+//         const newBalance = currentBalance + totalAmount;
+//         const newEquity = currentEquity + totalAmount;
+
+//         console.log('Calculated account updates:', {
+//             currentBalance,
+//             currentEquity,
+//             totalAmount,
+//             newBalance,
+//             newEquity
+//         });
+
+//         // Update account balance and equity in database
+//         await Account.findByIdAndUpdate(deposit.account._id, {
+//             balance: newBalance,
+//             equity: newEquity
+//         });
+
+//         // Update deposit status
+//         deposit.status = 'Approved';
+//         deposit.approvedDate = Date.now();
+//         deposit.bonus = bonus || 0;
+//         deposit.remarks = remarks || '';
+
+//         // Save the changes
+//         await deposit.save();
+
+//         // Trigger notifications
+//         if (req.notificationTriggers) {
+//             await req.notificationTriggers.handleDepositStatusChange(
+//                 deposit.toObject(),
+//                 'Pending' // Previous status before approval
+//             );
+//         }
+
+//         // Populate user information for the response
+//         await deposit.populate('user', 'firstname lastname email');
+
+//         console.log('Deposit approved successfully (direct save):', {
+//             depositId: deposit._id,
+//             newBalance: newBalance,
+//             newEquity: newEquity
+//         });
+
+//         return res.status(200).json({
+//             success: true,
+//             data: deposit,
+//             accountInfo: {
+//                 balance: newBalance,
+//                 equity: newEquity
+//             },
+//             message: 'Deposit approved successfully'
+//         });
+
+//     } catch (error) {
+//         console.error('Approve Deposit Error:', error);
+//         return res.status(500).json({
+//             success: false,
+//             message: 'Server Error'
+//         });
+//     }
+// };
+
+
+//temporary end
+
 // Approve deposit with external API integration
 exports.approveDeposit = async (req, res) => {
     try {

@@ -17,6 +17,184 @@ const generateRandomMT5Account = () => {
     return formattedDate + randomDigits;
 };
 
+
+
+// temperory
+// @desc    Create a new trading account
+// @route   POST /api/accounts/create
+// @access  Private
+
+// Function to generate random password with specified criteria
+// const generateRandomPassword = (length = 8) => {
+//     const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+//     const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+//     const numbers = '0123456789';
+//     const symbols = '@#$%&*!';
+
+//     // Ensure at least one character from each category
+//     let password = '';
+//     password += uppercase[Math.floor(Math.random() * uppercase.length)];
+//     password += lowercase[Math.floor(Math.random() * lowercase.length)];
+//     password += numbers[Math.floor(Math.random() * numbers.length)];
+//     password += symbols[Math.floor(Math.random() * symbols.length)];
+
+//     // Fill the rest with random characters from all categories
+//     const allChars = uppercase + lowercase + numbers + symbols;
+//     for (let i = password.length; i < length; i++) {
+//         password += allChars[Math.floor(Math.random() * allChars.length)];
+//     }
+
+//     // Shuffle the password to randomize positions
+//     return password.split('').sort(() => Math.random() - 0.5).join('');
+// };
+
+// exports.createAccount = async (req, res) => {
+//     try {
+//         const { leverage, accountType, platform } = req.body;
+//         console.log("Req.body:", req.body);
+
+//         // Get user details
+//         const user = await User.findById(req.user.id);
+//         if (!user) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: 'User not found'
+//             });
+//         }
+
+//         // Create account name from user first and last name
+//         const name = `${user.firstname} ${user.lastname}`;
+
+//         // Get Group details
+//         const group = await Group.findOne({ value: accountType });
+//         if (!group) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: 'Account Type not found'
+//             });
+//         }
+
+//         const accountName = group.name;
+//         console.log("accountName:", accountName);
+
+//         // Generate a random MT5 account number
+//         const mt5Account = generateRandomMT5Account();
+
+//         // Check if account already exists in our database
+//         const existingAccount = await Account.findOne({ mt5Account });
+//         if (existingAccount) {
+//             return res.status(409).json({
+//                 success: false,
+//                 message: 'Account number already exists. Please try again.'
+//             });
+//         }
+
+//         // Create payload for external API
+//         const externalAPIPayload = {
+//             Manager_Index: process.env.Manager_Index || "3",
+//             MT5Account: mt5Account,
+//             Name: name,
+//             Leverage: leverage,
+//             Group_Name: accountType
+//         };
+
+//         // Call external API to create account
+//         // let externalAPIResponse;
+//         // try {
+//         //     externalAPIResponse = await axios.post(
+//         //         `${process.env.MT5_API_URL}/Adduser`,
+//         //         externalAPIPayload
+//         //     );
+//         //     console.log(externalAPIResponse.data);
+//         //     console.log(externalAPIResponse.data.status);
+
+//         //     if (externalAPIResponse.data.status !== 'success') {
+//         //         return res.status(400).json({
+//         //             success: false,
+//         //             message: 'Failed to create account in external system. Please try again.',
+//         //             details: externalAPIResponse.data
+//         //         });
+//         //     }
+//         // } catch (apiError) {
+//         //     console.error(`⚠️ Error in external API call: ${apiError.message}`);
+//         //     console.error(`Status: ${apiError.response?.status}, Data:`, apiError.response?.data);
+
+//         //     // Check if error is about duplicate account
+//         //     const errorMessage = apiError.response?.data?.ERR_Message || '';
+//         //     if (errorMessage.includes('User with the same login already exists')) {
+//         //         return res.status(409).json({
+//         //             success: false,
+//         //             message: 'Account number already exists in external system. Please try again.'
+//         //         });
+//         //     }
+
+//         //     // For other types of errors, return the error response
+//         //     return res.status(500).json({
+//         //         success: false,
+//         //         message: 'Error contacting external API',
+//         //         error: apiError.message,
+//         //         details: apiError.response?.data || 'No additional details'
+//         //     });
+//         // }
+
+//         // BYPASS EXTERNAL API RESPONSE - Generate random passwords instead
+//         const externalAPIResult = {
+//             investor_pwd: generateRandomPassword(),
+//             master_pwd: generateRandomPassword()
+//         };
+
+//         console.log("Generated passwords:", externalAPIResult);
+
+//         // Create account in the database
+//         const account = await Account.create({
+//             user: req.user.id,
+//             mt5Account,
+//             name,
+//             leverage,
+//             groupName: accountType,
+//             accountType: accountName,
+//             investor_pwd: externalAPIResult.investor_pwd,
+//             master_pwd: externalAPIResult.master_pwd,
+//             platform,
+//             balance: 0,
+//             equity: 0,
+//             status: true,
+//             managerIndex: process.env.Manager_Index || "3"
+//         });
+
+//         // Populate user data for notifications
+//         await account.populate('user', 'firstname lastname email');
+
+//         // Trigger notifications for new account creation
+//         if (req.notificationTriggers) {
+//             await req.notificationTriggers.handleAccountCreated({
+//                 ...account.toObject(),
+//                 user: req.user.id
+//             });
+//         }
+
+//         res.status(201).json({
+//             success: true,
+//             data: account
+//         });
+//     } catch (error) {
+//         console.error('Error creating account:', error);
+//         res.status(500).json({
+//             success: false,
+//             message: 'Server error',
+//             error: error.message
+//         });
+//     }
+// };
+
+
+// temerpory ends
+
+
+
+
+
+
 // @desc    Create a new trading account
 // @route   POST /api/accounts/create
 // @access  Private
