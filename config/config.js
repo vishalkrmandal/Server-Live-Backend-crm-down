@@ -6,13 +6,13 @@ module.exports = {
     PORT: process.env.PORT || 3000,
     MONGO_URI: process.env.MONGO_URI,
     JWT_SECRET: process.env.JWT_SECRET,
-    JWT_EXPIRE: process.env.JWT_EXPIRE || '30d',
+    JWT_EXPIRE: process.env.JWT_EXPIRE || '1h',
     EMAIL_SERVICE: process.env.EMAIL_SERVICE || 'ses',
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
     SMTP_USER: process.env.SMTP_USER,
     SMTP_PASS: process.env.SMTP_PASS,
     EMAIL_FROM: process.env.EMAIL_FROM,
-    CLIENT_URL: process.env.CLIENT_URL || 'https://crm.zforexlive.com',
-    SERVER_URL: process.env.SERVER_URL || 'https://zforexlive.testcrm.top'
+    CLIENT_URL: process.env.CLIENT_URL || 'https://crm.blackbullfx.co',
+    SERVER_URL: process.env.SERVER_URL || 'https://blackbullfx.testcrm.top'
 };
