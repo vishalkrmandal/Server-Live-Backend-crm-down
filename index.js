@@ -93,8 +93,8 @@ app.use(cors({
 //     config.CLIENT_URL,            // https://raisecrm.vercel.app
 //     'http://localhost:5173',
 //     'https://raisecrm.vercel.app',
-//     config.SERVER_URL,                    // https://vishal-fxtradehubs.fxtradehubscrm.top
-//     'https://vishal-test.testcrm.top'     // Ensure this matches exactly
+//     config.SERVER_URL,                    // https://vishal-fxcglobalfx.fxcglobalfxcrm.top
+//     'https://vishal-test..com'     // Ensure this matches exactly
 //   ],
 //   credentials: true,
 // }));
