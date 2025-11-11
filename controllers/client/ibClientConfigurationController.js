@@ -556,7 +556,7 @@ exports.getPartnersAccounts = async (req, res) => {
             // Fetch updated accounts from database for all partners
             const updatedAccounts = await Account.find({
                 user: { $in: partnerUserIds }
-            }).select('mt5Account name accountType leverage balance equity')
+            }).select('user mt5Account name accountType leverage balance equity')
                 .sort({ createdAt: -1 });
 
             console.log('Updated accounts sent to frontend:', updatedAccounts.length);
@@ -577,6 +577,7 @@ exports.getPartnersAccounts = async (req, res) => {
                 count: allAccounts.length,
                 data: allAccounts.map(account => ({
                     _id: account._id,
+                    user: account.user,
                     mt5Account: account.mt5Account,
                     name: account.name,
                     accountType: account.accountType,
