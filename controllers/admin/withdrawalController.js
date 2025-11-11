@@ -10,6 +10,44 @@ require('dotenv').config();
 const MT5_API_BASE_URL = process.env.MT5_API_URL;
 const MANAGER_INDEX = process.env.Manager_Index || 3; // fallback to 3 if not set
 
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+// Ensure upload directory exists
+const uploadDir = path.join(__dirname, '../../uploads/withdrawal-proofs');
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Configure multer for file upload
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, uploadDir)  // ← Use the already defined uploadDir
+    },
+    filename: function (req, file, cb) {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
+        cb(null, 'payment-' + uniqueSuffix + path.extname(file.originalname))
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+    // Accept images and PDFs only
+    if (file.mimetype.startsWith('image/') || file.mimetype === 'application/pdf') {
+        cb(null, true);
+    } else {
+        cb(new Error('Only image and PDF files are allowed!'), false);
+    }
+};
+
+const upload = multer({
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+});
+
+exports.uploadPaymentProof = upload.single('proofDocument');
+
 exports.getAllWithdrawals = async (req, res) => {
 
     try {
@@ -38,7 +76,15 @@ exports.getAllWithdrawals = async (req, res) => {
 exports.approveWithdrawal = async (req, res) => {
     try {
         const { id } = req.params;
-        const { remarks = 'Congratulations' } = req.body;
+        const { remarks = 'Congratulations', utrNumber, paymentDate } = req.body;
+
+        // Validate payment proof data
+        if (!utrNumber || !paymentDate) {
+            return res.status(400).json({
+                success: false,
+                message: 'UTR number and payment date are required'
+            });
+        }
 
         // Find withdrawal with populated data
         const withdrawal = await Withdrawal.findById(id)
@@ -67,8 +113,6 @@ exports.approveWithdrawal = async (req, res) => {
             });
         }
 
-
-
         // Call MT5 API to execute withdrawal
         const mt5Response = await callMT5WithdrawAPI(
             withdrawal.account.mt5Account,
@@ -84,8 +128,6 @@ exports.approveWithdrawal = async (req, res) => {
             });
         }
 
-
-
         // Update account balance in database with the actual balance from MT5
         const updatedAccount = await Account.findByIdAndUpdate(
             withdrawal.account._id,
@@ -100,15 +142,26 @@ exports.approveWithdrawal = async (req, res) => {
             { new: true }
         );
 
+        // Prepare payment proof data
+        const paymentProofData = {
+            utrNumber,
+            paymentDate: new Date(paymentDate),
+            proofDocument: req.file ? {
+                filename: req.file.filename,
+                fileType: req.file.mimetype,
+                fileUrl: `/uploads/withdrawal-proofs/${req.file.filename}`,
+                uploadedAt: new Date()
+            } : undefined
+        };
 
-
-        // Update withdrawal status with MT5 transaction details
+        // Update withdrawal status with MT5 transaction details and payment proof
         withdrawal.status = 'Approved';
         withdrawal.approvedDate = new Date();
         withdrawal.remarks = remarks;
         withdrawal.mt5Ticket = mt5Response.data.Ticket;
         withdrawal.mt5TransactionId = mt5Response.data.Ticket;
         withdrawal.processedAmount = mt5Response.data.Amount;
+        withdrawal.paymentProof = paymentProofData;
         await withdrawal.save();
 
         // Populate user data for notifications
@@ -118,11 +171,9 @@ exports.approveWithdrawal = async (req, res) => {
         if (req.notificationTriggers) {
             await req.notificationTriggers.handleWithdrawalStatusChange(
                 withdrawal.toObject(),
-                'Pending' // Previous status before approval
+                'Pending'
             );
         }
-
-        // TODO: Send notification email to user
 
         res.status(200).json({
             success: true,
@@ -145,7 +196,6 @@ exports.approveWithdrawal = async (req, res) => {
     } catch (error) {
         console.error('Error in withdrawal approval:', error);
 
-        // If it's an MT5 API error, provide more specific error message
         if (error.response && error.response.data) {
             return res.status(500).json({
                 success: false,

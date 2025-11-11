@@ -57,6 +57,20 @@ const WithdrawalSchema = new mongoose.Schema({
     remarks: {
         type: String,
         default: ''
+    },
+    paymentProof: {
+        utrNumber: {
+            type: String
+        },
+        paymentDate: {
+            type: Date
+        },
+        proofDocument: {
+            filename: String,
+            fileType: String,
+            fileUrl: String,
+            uploadedAt: Date
+        }
     }
 }, { timestamps: true });
 
