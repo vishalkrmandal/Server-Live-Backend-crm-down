@@ -13,7 +13,7 @@ class TradeSyncService {
     constructor() {
         this.isProcessing = false;
         this.lastSyncTime = new Date();
-        this.managerIndexes = process.env.Manager_Index || 3;
+        this.managerIndexes = [parseInt(process.env.Manager_Index)];
         this.apiBaseUrl = process.env.MT5_API_URL || 'https://api2.infoapi.biz/api/mt5';
 
         this.syncModes = {
@@ -78,6 +78,8 @@ class TradeSyncService {
 
             let allNewTrades = [];
 
+            console.log(`📡 Fetching trades for ${this.managerIndexes.length} manager indexes...`, this.managerIndexes);
+
             for (const managerIndex of this.managerIndexes) {
                 const trades = await this.fetchTradesFromAPI(managerIndex);
                 if (trades && trades.length > 0) {
@@ -134,6 +136,8 @@ class TradeSyncService {
                 default:
                     daysToFetch = 1;
             }
+
+            console.log(`managerIndex in fetchTradesFromAPI: ${managerIndex}`);
 
             const startTime = new Date(endTime.getTime() - (daysToFetch * 24 * 60 * 60 * 1000));
 

@@ -20,7 +20,7 @@ const sendEmail = async (options) => {
 
     // Define email options
     const mailOptions = {
-        from: `"Fxtradehubs" <${config.EMAIL_FROM}>`,
+        from: `"Tradeviewex" <${config.EMAIL_FROM}>`,
         to: options.to,
         subject: options.subject,
         html: options.html
@@ -35,7 +35,7 @@ const sendVerificationEmail = async (user, verificationToken) => {
 
     await sendEmail({
         to: user.email,
-        subject: '🔐 Verify Your Email Address - Fxtradehubs',
+        subject: '🔐 Verify Your Email Address - Tradeviewex',
         html: verificationEmailTemplate(user.firstname, verificationURL)
     });
 };
@@ -48,7 +48,7 @@ const sendPasswordResetEmail = async (user, resetToken) => {
     console.log('Sending password reset email to:', user.email);
     await sendEmail({
         to: user.email,
-        subject: '🔒 Password Reset - Fxtradehubs',
+        subject: '🔒 Password Reset - Tradeviewex',
         html: passwordResetTemplate(user.firstname, resetURL)
     });
 };

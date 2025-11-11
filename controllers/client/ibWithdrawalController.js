@@ -26,7 +26,7 @@ exports.getProfileDetails = async (req, res) => {
         const ibConfig = await IBClientConfiguration.findOne({ userId });
 
         if (!ibConfig) {
-            return res.status(404).json({
+            return res.status(204).json({
                 success: false,
                 message: 'IB configuration not found.'
             });
