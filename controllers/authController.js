@@ -180,7 +180,7 @@ exports.signup = async (req, res, next) => {
         const verificationToken = user.generateEmailVerificationToken();
 
         // Send verification email
-        await sendVerificationEmail(user, verificationToken);
+        // await sendVerificationEmail(user, verificationToken);
         await user.save();
 
         console.log("Referral Information:", validReferral, referringIBConfig);

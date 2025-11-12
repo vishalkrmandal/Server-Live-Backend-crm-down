@@ -16,8 +16,8 @@ exports.createWithdrawal = async (req, res, next) => {
             paymentMethod,
             bankDetails,
             eWalletDetails,
-            otpVerified,
-            withdrawalData
+            // otpVerified,
+            // withdrawalData
         } = req.body;
         console.log('Withdrawal request body:', req.body.data);
 
