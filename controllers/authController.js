@@ -618,7 +618,7 @@ exports.checkUserRole = async (req, res, next) => {
         // Determine the correct login page
         let loginPath = '/login'; // default for client
         if (user.role === 'admin') {
-            loginPath = '/login/admin';
+            loginPath = '/admingateway';
         } else if (user.role === 'superadmin') {
             loginPath = '/login/superadmin';
         } else if (user.role === 'agent') {
