@@ -24,8 +24,21 @@ const IBClientConfigurationSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['pending', 'active', 'inactive'],
-        default: 'pending'
+        enum: ['inactive', 'pending_approval', 'active', 'rejected'],
+        default: 'inactive' // Default for users who haven't requested IB status yet
+    },
+    rejectionReason: { // Add this field
+        type: String,
+        default: null
+    },
+    approvedBy: { // Add this field
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null
+    },
+    approvedAt: { // Add this field
+        type: Date,
+        default: null
     },
     level: {
         type: Number,

@@ -7,7 +7,7 @@ const User = require('../../models/User');
 const crypto = require('crypto');
 const Account = require('../../models/client/Account');
 
-// @desc    Create a new IB referral code (or activate existing pending one)
+// @desc    Create a new IB request (NO referral code generation)
 // @route   POST /api/ibclients/ib-configurations/create
 // @access  Private (Client)
 exports.createIBConfiguration = async (req, res) => {
@@ -16,149 +16,102 @@ exports.createIBConfiguration = async (req, res) => {
         const existingConfig = await IBClientConfiguration.findOne({ userId: req.user.id });
 
         if (existingConfig) {
-            // If user has a pending configuration without referral code, generate one
-            if (existingConfig.status === 'pending' && !existingConfig.referralCode) {
-                // Generate unique referral code
-                let referralCode;
-                let isUnique = false;
-                let attempts = 0;
-                const maxAttempts = 10;
-
-                while (!isUnique && attempts < maxAttempts) {
-                    referralCode = crypto.randomBytes(3).toString('hex').toUpperCase();
-                    console.log('Generated referral code:', referralCode);
-
-                    const existingCode = await IBClientConfiguration.findOne({ referralCode });
-
-                    if (!existingCode) {
-                        isUnique = true;
-                    }
-                    attempts++;
-                }
-
-                if (!isUnique) {
-                    return res.status(500).json({
-                        success: false,
-                        message: 'Failed to generate unique referral code'
-                    });
-                }
-
-                // Update existing configuration with referral code and activate it
-                existingConfig.referralCode = referralCode;
-                existingConfig.status = 'active';
+            // If status is inactive, update to pending_approval
+            if (existingConfig.status === 'inactive') {
+                existingConfig.status = 'pending_approval';
                 await existingConfig.save();
 
-                console.log('Updated existing IB configuration with referral code:', referralCode);
+                console.log('Updated inactive IB config to pending_approval:', existingConfig._id);
 
-                // Trigger notifications for IB activation
-                if (req.notificationTriggers) {
-                    await req.notificationTriggers.handleNewUserSignup(
-                        req.user,
-                        existingConfig.toObject()
-                    );
-                }
+                // Trigger notification for new IB request
+                // if (req.notificationTriggers) {
+                //     await req.notificationTriggers.handleNewIBRequest(
+                //         req.user,
+                //         existingConfig.toObject()
+                //     );
+                // }
 
                 return res.status(200).json({
                     success: true,
-                    message: 'IB configuration activated successfully with referral code',
+                    message: 'IB request submitted successfully. Awaiting admin approval.',
                     ibConfiguration: existingConfig
                 });
             }
-            // If user has pending configuration with referral code, just activate it
-            else if (existingConfig.status === 'pending' && existingConfig.referralCode) {
-                existingConfig.status = 'active';
-                await existingConfig.save();
-
+            // Check other statuses
+            else if (existingConfig.status === 'pending_approval') {
                 return res.status(200).json({
                     success: true,
-                    message: 'IB configuration activated successfully',
+                    message: 'Your IB request is already pending approval',
                     ibConfiguration: existingConfig
                 });
-            }
-            // If user already has active configuration
-            else {
+            } else if (existingConfig.status === 'active') {
                 return res.status(400).json({
                     success: false,
-                    message: 'You already have an active IB referral code'
+                    message: 'You already have an active IB account'
+                });
+            } else if (existingConfig.status === 'rejected') {
+                // Allow resubmission by updating status
+                existingConfig.status = 'pending_approval';
+                existingConfig.rejectionReason = null; // Clear previous rejection reason
+                await existingConfig.save();
+
+                // Trigger notification for resubmission
+                // if (req.notificationTriggers) {
+                //     await req.notificationTriggers.handleNewIBRequest(
+                //         req.user,
+                //         existingConfig.toObject()
+                //     );
+                // }
+
+                return res.status(200).json({
+                    success: true,
+                    message: 'IB request resubmitted successfully. Awaiting admin approval.',
+                    ibConfiguration: existingConfig
                 });
             }
         }
 
-        // Generate new referral code for users without existing configuration
-        let referralCode;
-        let isUnique = false;
-        let attempts = 0;
-        const maxAttempts = 10;
-
-        while (!isUnique && attempts < maxAttempts) {
-            // Generate 6-character hex code
-            referralCode = crypto.randomBytes(3).toString('hex').toUpperCase();
-            console.log('Generated referral code:', referralCode);
-
-            const existingCode = await IBClientConfiguration.findOne({ referralCode });
-
-            if (!existingCode) {
-                isUnique = true;
-            }
-            attempts++;
-        }
-
-        if (!isUnique) {
-            return res.status(500).json({
-                success: false,
-                message: 'Failed to generate unique referral code'
-            });
-        }
-
-        console.log('Final referral code before creation:', referralCode);
-
+        // If no existing config, create new one
         const user = await User.findById(req.user.id);
         let parentIB = null;
 
         if (user.referredBy) {
-            parentIB = await IBClientConfiguration.findOne({ referralCode: user.referredBy });
+            parentIB = await IBClientConfiguration.findOne({
+                referralCode: user.referredBy,
+                status: 'active' // Only consider active parent IBs
+            });
         }
 
+        // Create IB configuration WITHOUT referral code
         const ibConfiguration = await IBClientConfiguration.create({
             userId: req.user.id,
-            referralCode,
+            referralCode: null, // No code yet
             parent: parentIB ? parentIB._id : null,
             level: parentIB ? parentIB.level + 1 : 0,
             referredBy: user.referredBy,
-            status: 'active'
+            status: 'pending_approval' // Pending admin approval
         });
 
-        console.log('Created new IB configuration with referral code:', referralCode);
+        console.log('Created new IB request (pending approval):', ibConfiguration._id);
 
-        // Check if user was referred by someone and notify referrer
-        if (parentIB) {
-            const referrer = await User.findById(parentIB.userId).select('firstname lastname email');
-            if (referrer && req.notificationTriggers) {
-                await req.notificationTriggers.handleNewReferral(
-                    ibConfiguration.toObject(),
-                    referrer
-                );
-            }
-        }
-
-        // Trigger notifications for new IB signup
-        if (req.notificationTriggers) {
-            await req.notificationTriggers.handleNewUserSignup(
-                req.user,
-                ibConfiguration.toObject()
-            );
-        }
+        // Trigger notification for new IB request
+        // if (req.notificationTriggers) {
+        //     await req.notificationTriggers.handleNewIBRequest(
+        //         req.user,
+        //         ibConfiguration.toObject()
+        //     );
+        // }
 
         res.status(201).json({
             success: true,
-            message: 'IB configuration created successfully',
+            message: 'IB request submitted successfully. Awaiting admin approval.',
             ibConfiguration
         });
     } catch (error) {
-        console.error('Create IB Configuration error:', error);
+        console.error('Create IB Request error:', error);
         res.status(500).json({
             success: false,
-            message: 'An error occurred while creating your IB configuration.'
+            message: 'An error occurred while submitting your IB request.'
         });
     }
 };
@@ -223,6 +176,15 @@ exports.getIBDashboardSummary = async (req, res) => {
             return res.status(204).json({
                 success: false,
                 message: 'No IB configuration found. Please create your referral code first.'
+            });
+        }
+
+        // Check if IB is active
+        if (ibConfiguration.status !== 'active') {
+            return res.status(200).json({
+                success: false,
+                message: `Your IB account is ${ibConfiguration.status}. Only active IB accounts can access the dashboard.`,
+                status: ibConfiguration.status
             });
         }
 
@@ -800,3 +762,177 @@ exports.getIBTree = async (req, res) => {
     }
 };
 
+
+// @desc    Get all IB requests with pagination
+// @route   GET /api/admin/ib-requests
+// @access  Private (Admin)
+exports.getAllIBRequests = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+        const status = req.query.status || 'pending_approval';
+
+        const query = { status };
+
+        const totalRequests = await IBClientConfiguration.countDocuments(query);
+
+        const requests = await IBClientConfiguration.find(query)
+            .populate('userId', 'firstname lastname email')
+            .populate('parent')
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        res.status(200).json({
+            success: true,
+            data: requests,
+            pagination: {
+                total: totalRequests,
+                page,
+                pages: Math.ceil(totalRequests / limit),
+                limit
+            }
+        });
+    } catch (error) {
+        console.error('Get IB Requests error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to fetch IB requests'
+        });
+    }
+};
+
+// @desc    Approve IB request and generate referral code
+// @route   PATCH /api/admin/ib-requests/:id/approve
+// @access  Private (Admin)
+exports.approveIBRequest = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const ibConfig = await IBClientConfiguration.findById(id)
+            .populate('userId', 'firstname lastname email');
+
+        if (!ibConfig) {
+            return res.status(404).json({
+                success: false,
+                message: 'IB request not found'
+            });
+        }
+
+        if (ibConfig.status !== 'pending_approval') {
+            return res.status(400).json({
+                success: false,
+                message: 'This request has already been processed'
+            });
+        }
+
+        // Generate unique referral code upon approval
+        let referralCode;
+        let isUnique = false;
+        let attempts = 0;
+        const maxAttempts = 10;
+
+        while (!isUnique && attempts < maxAttempts) {
+            referralCode = crypto.randomBytes(3).toString('hex').toUpperCase();
+            console.log('Generated referral code:', referralCode);
+
+            const existingCode = await IBClientConfiguration.findOne({ referralCode });
+
+            if (!existingCode) {
+                isUnique = true;
+            }
+            attempts++;
+        }
+
+        if (!isUnique) {
+            return res.status(500).json({
+                success: false,
+                message: 'Failed to generate unique referral code'
+            });
+        }
+
+        // Update IB configuration with referral code and activate
+        ibConfig.referralCode = referralCode;
+        ibConfig.status = 'active';
+        ibConfig.approvedBy = req.user.id;
+        ibConfig.approvedAt = new Date();
+        await ibConfig.save();
+
+        console.log('IB request approved with referral code:', referralCode);
+
+        // Trigger notification
+        // if (req.notificationTriggers) {
+        //     await req.notificationTriggers.handleIBApproval(
+        //         ibConfig.toObject(),
+        //         ibConfig.userId
+        //     );
+        // }
+
+        res.status(200).json({
+            success: true,
+            message: 'IB request approved successfully',
+            data: ibConfig
+        });
+    } catch (error) {
+        console.error('Approve IB Request error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to approve IB request'
+        });
+    }
+};
+
+// @desc    Reject IB request
+// @route   PATCH /api/admin/ib-requests/:id/reject
+// @access  Private (Admin)
+exports.rejectIBRequest = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { reason } = req.body;
+
+        const ibConfig = await IBClientConfiguration.findById(id)
+            .populate('userId', 'firstname lastname email');
+
+        if (!ibConfig) {
+            return res.status(404).json({
+                success: false,
+                message: 'IB request not found'
+            });
+        }
+
+        if (ibConfig.status !== 'pending_approval') {
+            return res.status(400).json({
+                success: false,
+                message: 'This request has already been processed'
+            });
+        }
+
+        ibConfig.status = 'rejected';
+        ibConfig.rejectionReason = reason || 'No reason provided';
+        ibConfig.approvedBy = req.user.id;
+        ibConfig.approvedAt = new Date();
+        await ibConfig.save();
+
+        // Trigger notification
+        // if (req.notificationTriggers) {
+        //     await req.notificationTriggers.handleIBRejection(
+        //         ibConfig.toObject(),
+        //         ibConfig.userId,
+        //         reason
+        //     );
+        // }
+
+        res.status(200).json({
+            success: true,
+            message: 'IB request rejected successfully',
+            data: ibConfig
+        });
+    } catch (error) {
+        console.error('Reject IB Request error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to reject IB request'
+        });
+    }
+};

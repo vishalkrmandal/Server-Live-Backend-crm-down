@@ -7,7 +7,11 @@ const {
     getPartnersList,
     verifyReferralCode,
     getIBTree,
-    getPartnersAccounts
+    getPartnersAccounts,
+
+    getAllIBRequests,
+    approveIBRequest,
+    rejectIBRequest
 } = require('../../controllers/client/ibClientConfigurationController');
 const { protect, authorize } = require('../../middlewares/auth');
 
@@ -24,4 +28,11 @@ router.get('/partners', protect, authorize('client'), getPartnersList);
 router.get('/tree', protect, authorize('client'), getIBTree);
 // Get accounts for a specific user
 router.get('/user/partners-accounts', protect, authorize('client', 'admin'), getPartnersAccounts);
+
+// Admin routes
+
+router.get('/', protect, authorize('admin', 'superadmin'), getAllIBRequests);
+router.patch('/:id/approve', protect, authorize('admin', 'superadmin'), approveIBRequest);
+router.patch('/:id/reject', protect, authorize('admin', 'superadmin'), rejectIBRequest);
+
 module.exports = router;

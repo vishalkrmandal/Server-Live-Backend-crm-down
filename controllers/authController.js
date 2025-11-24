@@ -194,7 +194,7 @@ exports.signup = async (req, res, next) => {
                     referralCode: null, // No referral code until user creates it manually
                     parent: referringIBConfig._id,
                     level: referringIBConfig.level + 1,
-                    status: 'pending', // Pending until user creates their referral code
+                    status: 'inactive', // Pending until user creates their referral code
                     referredBy: validReferral
                 });
 
