@@ -40,7 +40,6 @@ const sendVerificationEmail = async (user, verificationToken) => {
     });
 };
 
-
 // Add new function
 const sendPasswordResetEmail = async (user, resetToken) => {
     const resetURL = `${config.CLIENT_URL}/reset-password/${resetToken}`;
