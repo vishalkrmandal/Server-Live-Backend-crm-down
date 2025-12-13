@@ -180,7 +180,7 @@ exports.signup = async (req, res, next) => {
         const verificationToken = user.generateEmailVerificationToken();
 
         // Send verification email
-        // await sendVerificationEmail(user, verificationToken);
+        await sendVerificationEmail(user, verificationToken);
         await user.save();
 
         console.log("Referral Information:", validReferral, referringIBConfig);
@@ -253,7 +253,7 @@ exports.verifyEmail = async (req, res, next) => {
         await user.save();
 
         // Redirect to login page with success message
-        res.redirect(`${config.CLIENT_URL}/?verified=true`);
+        res.redirect(`https://crm.profxcmind.com/?verified=true`);
     } catch (error) {
         console.error('Email verification error:', error);
         res.status(500).json({
