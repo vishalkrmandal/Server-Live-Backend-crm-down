@@ -418,8 +418,8 @@ exports.getRecentTransactions = async (req, res) => {
                 type: 'Deposit',
                 amount: deposit.amount,
                 user: {
-                    name: `${deposit.user.firstname} ${deposit.user.lastname}`,
-                    email: deposit.user.email
+                    name: deposit.user ? `${deposit.user.firstname} ${deposit.user.lastname}` : 'Unknown User',
+                    email: deposit.user?.email || 'N/A'
                 },
                 account: deposit.account?.mt5Account || 'N/A',
                 status: deposit.status,
@@ -434,8 +434,8 @@ exports.getRecentTransactions = async (req, res) => {
                 type: 'Withdrawal',
                 amount: withdrawal.amount,
                 user: {
-                    name: `${withdrawal.user.firstname} ${withdrawal.user.lastname}`,
-                    email: withdrawal.user.email
+                    name: withdrawal.user ? `${withdrawal.user.firstname} ${withdrawal.user.lastname}` : 'Unknown User',
+                    email: withdrawal.user?.email || 'N/A'
                 },
                 account: withdrawal.accountNumber,
                 status: withdrawal.status,
@@ -450,8 +450,8 @@ exports.getRecentTransactions = async (req, res) => {
                 type: 'Transfer',
                 amount: transfer.amount,
                 user: {
-                    name: `${transfer.user.firstname} ${transfer.user.lastname}`,
-                    email: transfer.user.email
+                    name: transfer.user ? `${transfer.user.firstname} ${transfer.user.lastname}` : 'Unknown User',
+                    email: transfer.user?.email || 'N/A'
                 },
                 account: `${transfer.fromAccount?.mt5Account} → ${transfer.toAccount?.mt5Account}`,
                 status: transfer.status,
