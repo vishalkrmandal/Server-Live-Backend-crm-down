@@ -39,6 +39,10 @@ const WithdrawalSchema = new mongoose.Schema({
         walletId: { type: String },
         type: { type: String }
     },
+    cashDetails: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {}
+    },
     status: {
         type: String,
         enum: ['Pending', 'Approved', 'Rejected'],

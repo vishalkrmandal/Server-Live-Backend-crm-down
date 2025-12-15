@@ -16,6 +16,7 @@ exports.createWithdrawal = async (req, res, next) => {
             paymentMethod,
             bankDetails,
             eWalletDetails,
+            cashDetails,
             // otpVerified,
             // withdrawalData
         } = req.body;
@@ -79,6 +80,7 @@ exports.createWithdrawal = async (req, res, next) => {
             paymentMethod,
             bankDetails: paymentMethod === 'bank' ? bankDetails : undefined,
             eWalletDetails: ['usdt', 'ethereum', 'bitcoin', 'tron', 'skrill', 'neteller'].includes(paymentMethod) ? eWalletDetails : undefined,
+            cashDetails: paymentMethod === 'cash' ? {} : undefined,
             status: 'Pending'
         });
 

@@ -14,7 +14,7 @@ const PaymentMethodSchema = new mongoose.Schema({
     type: {
         type: String,
         required: [true, 'Please specify the payment method type'],
-        enum: ['Bank Account', 'Crypto Wallet', 'Online Banking', 'Other']
+        enum: ['Bank Account', 'Crypto Wallet', 'Cash', 'Online Banking', 'Other']
     },
     accountNumber: {
         type: String,
@@ -59,6 +59,12 @@ PaymentMethodSchema.pre("save", function (next) {
     if (this.type === "Crypto Wallet") {
         if (!this.walletName || !this.walletAddress) {
             return next(new Error("Both walletName and walletAddress are required for Crypto Wallet"));
+        }
+    }
+
+    if (this.type === "Cash") {
+        if (!this.accountHolderName) {
+            return next(new Error("Account holder name is required for Cash payment"));
         }
     }
 
