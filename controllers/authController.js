@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const User = require('../models/User');
 const IBClientConfiguration = require('../models/client/IBClientConfiguration');
+const SubAdminConfiguration = require('../models/subadmin/SubAdminConfiguration');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../services/emailService');
 const jwt = require('jsonwebtoken');
 const config = require('../config/config');
@@ -127,7 +128,6 @@ exports.agentSignup = async (req, res, next) => {
 exports.signup = async (req, res, next) => {
     try {
         const { firstname, lastname, email, password, country, phone, dateofbirth, referralCode } = req.body;
-
         console.log('Signup request:', { ...req.body, password: '[HIDDEN]' });
 
         // Check if user already exists
@@ -142,22 +142,48 @@ exports.signup = async (req, res, next) => {
         // Validate referral code if provided
         let validReferral = null;
         let referringIBConfig = null;
+        let managedBySubAdmin = null;
 
         if (referralCode) {
-            const ibConfiguration = await IBClientConfiguration.findOne({
+            // First check if it's a subadmin referral code
+            const subAdminConfig = await SubAdminConfiguration.findOne({
                 referralCode,
                 status: 'active'
-            });
+            }).populate('userId');
 
-            if (!ibConfiguration) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Invalid or inactive referral code'
-                });
+            if (subAdminConfig) {
+                // This is a subadmin referral
+                console.log('Subadmin referral detected:', subAdminConfig.referralCode);
+                managedBySubAdmin = subAdminConfig.userId._id;
+                validReferral = referralCode;
+            } else {
+                // Check if it's an IB referral code
+                const ibConfiguration = await IBClientConfiguration.findOne({
+                    referralCode,
+                    status: 'active'
+                }).populate('userId');
+
+                if (ibConfiguration) {
+                    // This is an IB referral
+                    console.log('IB referral detected:', ibConfiguration.referralCode);
+                    validReferral = referralCode;
+                    referringIBConfig = ibConfiguration;
+
+                    // Check if the IB is managed by a subadmin
+                    const ibUser = await User.findById(ibConfiguration.userId._id);
+                    if (ibUser && ibUser.managedBy) {
+                        // This IB is managed by a subadmin, so new user should also be managed by same subadmin
+                        console.log('IB is managed by subadmin:', ibUser.managedBy);
+                        managedBySubAdmin = ibUser.managedBy;
+                    }
+                } else {
+                    // Invalid referral code
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid or inactive referral code'
+                    });
+                }
             }
-
-            validReferral = referralCode;
-            referringIBConfig = ibConfiguration;
         }
 
         // Create new user (with default role as 'client')
@@ -173,7 +199,8 @@ exports.signup = async (req, res, next) => {
             phone,
             dateofbirth: new Date(dateofbirth),
             role: 'client',
-            referredBy: validReferral
+            referredBy: validReferral,
+            managedBy: managedBySubAdmin // Add managedBy field
         });
 
         // Generate verification token
@@ -181,15 +208,21 @@ exports.signup = async (req, res, next) => {
 
         // Send verification email
         await sendVerificationEmail(user, verificationToken);
+
         await user.save();
 
-        console.log("Referral Information:", validReferral, referringIBConfig);
+        console.log("User created successfully:", {
+            userId: user._id,
+            referredBy: validReferral,
+            managedBy: managedBySubAdmin,
+            isSubAdminManaged: !!managedBySubAdmin
+        });
 
-        // Auto-create IB configuration if user signed up through referral
+        // Auto-create IB configuration if user signed up through IB referral
         if (validReferral && referringIBConfig) {
             try {
                 // Create IB configuration with pending status (no referral code yet)
-                await IBClientConfiguration.create({
+                const newIBConfig = await IBClientConfiguration.create({
                     userId: user._id,
                     referralCode: null, // No referral code until user creates it manually
                     parent: referringIBConfig._id,
@@ -198,10 +231,38 @@ exports.signup = async (req, res, next) => {
                     referredBy: validReferral
                 });
 
-                console.log(`Auto-created IB configuration for user ${user._id} with referral ${validReferral}`);
+                console.log('Auto-created IB configuration:', {
+                    ibConfigId: newIBConfig._id,
+                    userId: user._id,
+                    parentIB: referringIBConfig._id,
+                    level: newIBConfig.level,
+                    managedBySubAdmin: managedBySubAdmin
+                });
             } catch (ibError) {
                 console.error('Error creating IB configuration:', ibError);
                 // Don't fail signup if IB creation fails, just log it
+            }
+        }
+
+        // Update subadmin's managed clients count if applicable
+        if (managedBySubAdmin) {
+            try {
+
+                const subAdminConfig = await SubAdminConfiguration.findOne({
+                    userId: managedBySubAdmin
+                });
+
+                if (subAdminConfig) {
+                    subAdminConfig.totalManagedClients = await User.countDocuments({
+                        managedBy: managedBySubAdmin,
+                        role: 'client'
+                    });
+                    await subAdminConfig.save();
+                    console.log('Updated subadmin managed clients count:', subAdminConfig.totalManagedClients);
+                }
+            } catch (countError) {
+                console.error('Error updating subadmin count:', countError);
+                // Don't fail signup if count update fails
             }
         }
 
@@ -210,7 +271,8 @@ exports.signup = async (req, res, next) => {
             message: 'Registration successful! Please check your email to verify your account.',
             data: {
                 hasReferral: !!validReferral,
-                referralCode: validReferral
+                referralCode: validReferral,
+                isManagedBySubAdmin: !!managedBySubAdmin
             }
         });
     } catch (error) {
@@ -499,6 +561,66 @@ exports.impersonateClient = async (req, res, next) => {
         });
     } catch (error) {
         console.error('Client impersonation error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred during client impersonation.'
+        });
+    }
+};
+
+// @desc    Generate token for client impersonation by sub-admin
+// @route   POST /api/auth/subadmin/impersonate/:clientId
+// @access  Private (subadmin only)
+exports.impersonateClientAsSubAdmin = async (req, res, next) => {
+    try {
+        const { clientId } = req.params;
+        const subAdminId = req.user.id || req.user._id.toString();
+
+        // Find the client user to impersonate
+        const clientUser = await User.findById(clientId);
+
+        if (!clientUser) {
+            return res.status(404).json({
+                success: false,
+                message: 'Client not found'
+            });
+        }
+
+        // Ensure the user being impersonated is a client
+        if (clientUser.role !== 'client') {
+            return res.status(400).json({
+                success: false,
+                message: 'You can only impersonate client accounts'
+            });
+        }
+
+        // Verify that this client is managed by the sub-admin
+        if (!clientUser.managedBy || clientUser.managedBy.toString() !== subAdminId) {
+            return res.status(403).json({
+                success: false,
+                message: 'Access denied. You can only impersonate clients you manage.'
+            });
+        }
+
+        // Generate token for the client
+        const clientToken = generateToken(clientUser._id);
+
+        console.log(`Sub-admin ${subAdminId} impersonating client ${clientId}`);
+
+        res.status(200).json({
+            success: true,
+            clientToken,
+            user: {
+                id: clientUser._id,
+                firstname: clientUser.firstname,
+                lastname: clientUser.lastname,
+                email: clientUser.email,
+                role: clientUser.role,
+                isEmailVerified: clientUser.isEmailVerified
+            }
+        });
+    } catch (error) {
+        console.error('Sub-admin client impersonation error:', error);
         res.status(500).json({
             success: false,
             message: 'An error occurred during client impersonation.'

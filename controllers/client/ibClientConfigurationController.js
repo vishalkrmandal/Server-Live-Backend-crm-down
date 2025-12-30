@@ -1,5 +1,6 @@
 // backend/controllers/ibClientConfigurationController.js
 const IBClientConfiguration = require('../../models/client/IBClientConfiguration');
+const SubAdminConfiguration = require('../../models/subadmin/SubAdminConfiguration');
 const IBCommission = require('../../models/IBCommission');
 const IBWithdrawal = require('../../models/IBWithdrawal');
 const IBConfiguration = require('../../models/admin/IBAdminConfiguration');
@@ -567,47 +568,49 @@ exports.verifyReferralCode = async (req, res) => {
     try {
         const { referralCode } = req.body;
 
-        if (!referralCode) {
-            return res.status(400).json({
-                success: false,
-                message: 'Referral code is required'
+        // First, check if it's a Sub-Admin referral code
+        const subAdminConfig = await SubAdminConfiguration.findOne({
+            referralCode,
+            status: 'active'
+        }).populate('userId', 'firstname lastname email');
+
+        if (subAdminConfig) {
+            return res.status(200).json({
+                success: true,
+                referralInfo: {
+                    referringUserName: `${subAdminConfig.userId.firstname} ${subAdminConfig.userId.lastname}`,
+                    referringUserEmail: subAdminConfig.userId.email,
+                    referralType: 'subadmin'
+                }
             });
         }
 
-        const ibConfiguration = await IBClientConfiguration.findOne({
+        // If not Sub-Admin, check IB referral code
+        const ibConfig = await IBClientConfiguration.findOne({
             referralCode,
             status: 'active'
-        });
+        }).populate('userId', 'firstname lastname email');
 
-        if (!ibConfiguration) {
-            return res.status(200).json({
+        if (!ibConfig) {
+            return res.status(400).json({
                 success: false,
                 message: 'Invalid or inactive referral code'
             });
         }
 
-        const referringUser = await User.findById(ibConfiguration.userId);
-
-        if (!referringUser) {
-            return res.status(200).json({
-                success: false,
-                message: 'Referring user not found'
-            });
-        }
-
         res.status(200).json({
             success: true,
-            message: 'Valid referral code',
             referralInfo: {
-                referralCode,
-                referringUserName: `${referringUser.firstname} ${referringUser.lastname}`
+                referringUserName: `${ibConfig.userId.firstname} ${ibConfig.userId.lastname}`,
+                referringUserEmail: ibConfig.userId.email,
+                referralType: 'ib'
             }
         });
     } catch (error) {
-        console.error('Verify Referral Code error:', error);
+        console.error('Verify referral error:', error);
         res.status(500).json({
             success: false,
-            message: 'An error occurred while verifying the referral code.'
+            message: 'Failed to verify referral code'
         });
     }
 };

@@ -32,11 +32,36 @@ exports.protect = async (req, res, next) => {
             });
         }
 
+        // Check if user account is suspended
+        if (user.status === 'suspended') {
+            return res.status(403).json({
+                success: false,
+                message: 'Your account has been suspended. Please contact support.'
+            });
+        }
+
         // Add user to req object
         req.user = user;
         // console.log('User:', req.user);
         next();
     } catch (error) {
+        // Handle specific JWT errors
+        if (error.name === 'JsonWebTokenError') {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid token. Please login again.'
+            });
+        }
+
+        if (error.name === 'TokenExpiredError') {
+            return res.status(401).json({
+                success: false,
+                message: 'Token has expired. Please login again.'
+            });
+        }
+
+        // Generic error
+        console.error('Auth middleware error:', error);
         return res.status(401).json({
             success: false,
             message: 'Not authorized to access this route'
@@ -46,10 +71,19 @@ exports.protect = async (req, res, next) => {
 
 exports.authorize = (...roles) => {
     return (req, res, next) => {
+        // Check if user exists (should be set by protect middleware)
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: 'User not authenticated'
+            });
+        }
+
+        // Check if user's role is in the allowed roles
         if (!roles.includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
-                message: `User role ${req.user.role} is not authorized to access this route`
+                message: `Access denied. User role '${req.user.role}' is not authorized to access this route.`
             });
         }
         next();

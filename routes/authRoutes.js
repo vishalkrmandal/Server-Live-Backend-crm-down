@@ -9,6 +9,7 @@ const {
     forgotPassword,
     resetPassword,
     impersonateClient,
+    impersonateClientAsSubAdmin,
     checkVerificationStatus,
     resendVerificationEmail,
     checkUserRole,
@@ -27,6 +28,7 @@ router.post('/resend-verification', resendVerificationEmail);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 router.post('/admin/impersonate/:clientId', protect, authorize('admin', 'superadmin'), impersonateClient);
+router.post('/subadmin/impersonate/:clientId', protect, authorize('subadmin'), impersonateClientAsSubAdmin);
 
 router.post('/login', login); // Updated to handle role-based login
 router.post('/check-role', checkUserRole); // New endpoint to check user role

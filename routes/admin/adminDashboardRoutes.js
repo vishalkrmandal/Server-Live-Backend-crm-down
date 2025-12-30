@@ -13,7 +13,7 @@ const {
 
 // Protect all routes and authorize only admin/superadmin
 router.use(protect);
-router.use(authorize('admin', 'superadmin'));
+router.use(authorize('admin', 'subadmin', 'superadmin'));
 
 /**
  * @route   GET /api/admin/dashboard/stats

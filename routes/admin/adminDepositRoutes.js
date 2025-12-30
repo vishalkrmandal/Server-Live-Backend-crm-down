@@ -15,7 +15,7 @@ const {
 router.use(protect);
 
 // Admin routes
-router.get('/', authorize('admin'), getDeposits);
+router.get('/', authorize('admin', 'subadmin'), getDeposits);
 router.get('/export', authorize('admin'), exportDeposits);
 router.get('/:id', authorize('admin'), getDepositById);
 router.post('/:id/approve', authorize('admin'), approveDeposit);

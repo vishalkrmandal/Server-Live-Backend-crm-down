@@ -42,8 +42,19 @@ const adminDashboardRoutes = require('./routes/admin/adminDashboardRoutes');
 const clientDashboardRoutes = require('./routes/client/clientDashboardRoutes');
 const adminIBWithdrawalRoutes = require('./routes/admin/ibWithdrawalRoutes');
 const dailyPerformanceRoutes = require('./routes/client/dailyPerformanceRoutes');
+
 const copyRoutes = require('./routes/copyRoutes');
 const otpRoutes = require('./routes/client/otpRoutes');
+const subAdminRoutes = require('./routes/subadmin/subAdminRoutes');
+const subAdminManagementRoutes = require('./routes/admin/subAdminManagementRoutes')
+const subAdminDashboardRoutes = require('./routes/subadmin/subAdminDashboardRoutes');
+const subAdminClientRoutes = require('./routes/subadmin/subAdminClientRoutes');
+const subAdminTransactionRoutes = require('./routes/subadmin/subAdminTransactionRoutes');
+const subAdminIBRoutes = require('./routes/subadmin/subAdminIBRoutes');
+const subAdminDepositRoutes = require('./routes/subadmin/subAdminDepositRoutes');
+const subAdminWithdrawalRoutes = require('./routes/subadmin/subAdminWithdrawalRoutes');
+const subAdminIBWithdrawalRoutes = require('./routes/subadmin/subAdminIBWithdrawalRoutes');
+
 
 // Import the new commission routes
 const commissionRoutes = require('./routes/client/commissionRoutes');
@@ -174,7 +185,17 @@ app.use('/api/admin/transactions', adminTransactionRoutes);
 app.use('/api/ib-configurations', ibConfigurationRoutes);
 app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/admin/ib-withdrawals', adminIBWithdrawalRoutes);
+app.use('/api/admin/subadmin', subAdminManagementRoutes);
 
+// Sub Admin Routes
+app.use('/api/subadmin', subAdminRoutes);
+app.use('/api/subadmin/dashboard', subAdminDashboardRoutes);
+app.use('/api/subadmin/subclients', subAdminClientRoutes);
+app.use('/api/subadmin/transactions', subAdminTransactionRoutes);
+app.use('/api/subadmin/ib-requests', subAdminIBRoutes);
+app.use('/api/subadmin/deposits', subAdminDepositRoutes);
+app.use('/api/subadmin/withdrawals', subAdminWithdrawalRoutes);
+app.use('/api/subadmin/ib-withdrawals', subAdminIBWithdrawalRoutes);
 
 // Client Routes
 app.use('/api/accounts', accountRoutes);

@@ -78,7 +78,7 @@ class TradeSyncService {
 
             let allNewTrades = [];
 
-            console.log(`📡 Fetching trades for ${this.managerIndexes.length} manager indexes...`, this.managerIndexes);
+            console.log(`📡 Fetching trades for ${(this.managerIndexes).length} manager indexes...`, this.managerIndexes);
 
             for (const managerIndex of this.managerIndexes) {
                 const trades = await this.fetchTradesFromAPI(managerIndex);
@@ -137,7 +137,7 @@ class TradeSyncService {
                     daysToFetch = 1;
             }
 
-            console.log(`managerIndex in fetchTradesFromAPI: ${managerIndex}`);
+            // console.log(`managerIndex in fetchTrades FromAPI: ${managerIndex}`);
 
             const startTime = new Date(endTime.getTime() - (daysToFetch * 24 * 60 * 60 * 1000));
 

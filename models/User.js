@@ -22,7 +22,7 @@ const UserSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['client', 'admin', 'superadmin', 'agent'],
+        enum: ['client', 'admin', 'superadmin', 'agent', 'subadmin'],
         default: 'client'
     },
     password: {
@@ -59,6 +59,11 @@ const UserSchema = new mongoose.Schema({
     },
     referredBy: {
         type: String,
+        default: null
+    },
+    managedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
         default: null
     },
     emailVerificationToken: String,
