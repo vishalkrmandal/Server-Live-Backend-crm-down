@@ -16,8 +16,8 @@ class NotificationTriggers {
             // Notify the client
             await this.notificationService.createNotification({
                 recipients: user,
-                title: '🎉 New MT5 Account Created!',
-                message: `Your new MT5 account ${mt5Account} has been successfully created and is ready for trading.`,
+                title: '🎉 New MT4 Account Created!',
+                message: `Your new MT4 account ${mt5Account} has been successfully created and is ready for trading.`,
                 type: 'account_created',
                 priority: 'high',
                 data: {
@@ -38,8 +38,8 @@ class NotificationTriggers {
             if (adminUsers.length > 0) {
                 await this.notificationService.createNotification({
                     recipients: adminUsers.map(admin => admin._id),
-                    title: '📊 New MT5 Account Created',
-                    message: `A new MT5 account ${mt5Account} has been created for client.`,
+                    title: '📊 New MT4 Account Created',
+                    message: `A new MT4 account ${mt5Account} has been created for client.`,
                     type: 'account_created',
                     priority: 'medium',
                     data: {
@@ -442,7 +442,7 @@ class NotificationTriggers {
             await this.notificationService.createNotification({
                 recipients: user,
                 title: '🔐 Account Password Updated',
-                message: `Your ${passwordList} for MT5 account ${mt5Account} ${passwordText} been successfully updated.`,
+                message: `Your ${passwordList} for MT4 account ${mt5Account} ${passwordText} been successfully updated.`,
                 type: 'password_changed',
                 priority: 'high',
                 data: {
@@ -466,7 +466,7 @@ class NotificationTriggers {
                 await this.notificationService.createNotification({
                     recipients: adminUsers.map(admin => admin._id),
                     title: '🔐 Client Password Changed',
-                    message: `Client ${userDetails.firstname} ${userDetails.lastname} has updated their ${passwordList} for MT5 account ${mt5Account}.`,
+                    message: `Client ${userDetails.firstname} ${userDetails.lastname} has updated their ${passwordList} for MT4 account ${mt5Account}.`,
                     type: 'password_changed',
                     priority: 'medium',
                     data: {

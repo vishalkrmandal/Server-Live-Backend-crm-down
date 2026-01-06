@@ -263,7 +263,7 @@ class NotificationService {
                     <p>${message}</p>
                     <div class="details">
                         <h3>📊 Account Details</h3>
-                        <p><strong>MT5 Account:</strong> ${data.mt5Account || 'N/A'}</p>
+                        <p><strong>MT4 Account:</strong> ${data.mt5Account || 'N/A'}</p>
                         <p><strong>Account Type:</strong> ${data.accountType || 'N/A'}</p>
                         <p><strong>Leverage:</strong> ${data.leverage || 'N/A'}</p>
                         <p><strong>Platform:</strong> ${data.platform || 'N/A'}</p>
@@ -305,7 +305,7 @@ class NotificationService {
                     <p>${message}</p>
                     <div class="details">
                         <h3>🔐 Security Update</h3>
-                        <p><strong>MT5 Account:</strong> ${data.mt5Account || 'N/A'}</p>
+                        <p><strong>MT4 Account:</strong> ${data.mt5Account || 'N/A'}</p>
                         <p><strong>Account Type:</strong> ${data.accountType || 'N/A'}</p>
                         <p><strong>Investor Password:</strong> ${data.investor_pwd || 'N/A'}</p>
                         <p><strong>Master Password:</strong> ${data.master_pwd || 'N/A'}</p>
