@@ -30,7 +30,7 @@ const DepositSchema = new mongoose.Schema({
     },
     proofOfPayment: {
         type: String,
-        required: true
+        // required: true
     },
     accountNumber: {    //mt5account
         type: String,

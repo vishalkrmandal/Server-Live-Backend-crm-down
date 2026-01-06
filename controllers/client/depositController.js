@@ -107,7 +107,7 @@ exports.createDeposit = async (req, res, next) => {
             amount: parseFloat(amount),
             paymentMethod: paymentMethodId,
             paymentType,
-            proofOfPayment: `/${req.file.path.replace(/\\/g, '/')}`,
+            proofOfPayment: req.file ? `/${req.file.path.replace(/\\/g, '/')}` : null,
             transactionId
         });
 
