@@ -48,12 +48,12 @@ exports.uploadProofOfPayment = upload.single('proofOfPayment');
 exports.createDeposit = async (req, res, next) => {
     try {
         // Validate file upload
-        if (!req.file) {
-            return res.status(400).json({
-                success: false,
-                message: 'Proof of payment is required'
-            });
-        }
+        // if (!req.file) {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: 'Proof of payment is required'
+        //     });
+        // }
 
         // Extract deposit data from request body
         const { accountId, amount, paymentMethodId, paymentType, transactionId } = req.body;
