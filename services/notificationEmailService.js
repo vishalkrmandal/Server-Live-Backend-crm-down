@@ -31,7 +31,7 @@ class EmailService {
             }
 
             const mailOptions = {
-                from: `"Profxcmind" <${config.EMAIL_FROM}>`,
+                from: `"Protradefxc" <${config.EMAIL_FROM}>`,
                 to,
                 subject,
                 html,

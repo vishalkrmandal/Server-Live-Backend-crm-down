@@ -24,7 +24,7 @@ const sendEmail = async (options) => {
 
     // Define email options
     const mailOptions = {
-        from: `"Profxcmind" <${config.EMAIL_FROM}>`,
+        from: `"Protradefxc" <${config.EMAIL_FROM}>`,
         to: options.to,
         subject: options.subject,
         html: options.html
