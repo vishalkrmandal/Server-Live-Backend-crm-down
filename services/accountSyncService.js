@@ -45,6 +45,7 @@ class AccountSyncService {
 
                 // Wait 5 seconds before next sync
                 await new Promise(resolve => setTimeout(resolve, 5000));
+
             } catch (error) {
                 console.error('Error in continuous sync loop:', error);
                 // Continue even if there's an error
@@ -151,6 +152,7 @@ class AccountSyncService {
             this.syncStats.status = 'idle';
 
             console.log(`✅ Account sync completed: ${updatedCount} accounts updated, ${errorCount} errors`);
+
             console.log(`⏳ Waiting 5 seconds before next sync...`);
 
         } catch (error) {
