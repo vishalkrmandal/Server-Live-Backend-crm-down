@@ -41,17 +41,17 @@ exports.createWithdrawal = async (req, res, next) => {
             });
         }
 
-        const checkTradesUrl = `${process.env.MT5_API_URL}/GetOpenTradeByAccount?Manager_Index=${process.env.Manager_Index}&MT5Accont=${account.mt5Account}`;
-        const tradesResponse = await axios.get(checkTradesUrl);
+        // const checkTradesUrl = `${process.env.MT5_API_URL}/GetOpenTradeByAccount?Manager_Index=${process.env.Manager_Index}&MT5Accont=${account.mt5Account}`;
+        // const tradesResponse = await axios.get(checkTradesUrl);
 
         // If trades are found (not error status), prevent withdrawal
-        if (tradesResponse.data.status !== 'error') {
-            return res.status(400).json({
-                success: false,
-                message: 'Cannot process withdrawal. You have open trades on this account. Please close all trades before withdrawing funds.',
-                hasOpenTrades: true
-            });
-        }
+        // if (tradesResponse.data.status !== 'error') {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: 'Cannot process withdrawal. You have open trades on this account. Please close all trades before withdrawing funds.',
+        //         hasOpenTrades: true
+        //     });
+        // }
 
         // Check if amount is valid
         if (amount <= 0) {
