@@ -17,7 +17,8 @@ const tradeSyncService = require('./services/tradeSyncService');
 
 
 // Import routes
-const authRoutes = require('./routes/authRoutes');
+// const authRoutes = require('./routes/authRoutes');
+const tempAuthRoutes = require('./routes/tempAuthRoutes');
 const leverageRoutes = require('./routes/leverageRoutes');
 const groupRoutes = require('./routes/groupRoutes');
 const paymentMethodRoutes = require('./routes/paymentMethodRoutes');
@@ -93,7 +94,7 @@ app.use(cors({
 //     config.CLIENT_URL,            // https://raisecrm.vercel.app
 //     'http://localhost:5173',
 //     'https://raisecrm.vercel.app',
-//     config.SERVER_URL,                    // https://vishal-fxtradehubs.fxtradehubscrm.top
+//     config.SERVER_URL,                    // https://vishal-globaltradingfx.com.globaltradingfxcrm.top
 //     'https://vishal-test.testcrm.top'     // Ensure this matches exactly
 //   ],
 //   credentials: true,
@@ -161,7 +162,8 @@ app.use(addNotificationTriggers);
 // })
 
 // Routes
-app.use('/api/auth', authRoutes);
+// app.use('/api/auth', authRoutes);
+app.use('/api/temp-auth', tempAuthRoutes);
 app.use('/api/leverages', leverageRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/payment-methods', paymentMethodRoutes);

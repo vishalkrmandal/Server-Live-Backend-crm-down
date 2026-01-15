@@ -31,7 +31,7 @@ class EmailService {
             }
 
             const mailOptions = {
-                from: `"Fxtradehubs" <${config.EMAIL_FROM}>`,
+                from: `"globaltradingfx" <${config.EMAIL_FROM}>`,
                 to,
                 subject,
                 html,
