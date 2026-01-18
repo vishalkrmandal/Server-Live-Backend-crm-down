@@ -241,7 +241,7 @@ class NotificationService {
             <body>
                 <div class="container">
                     <div class="header">
-                        <h1>🔔 Protradefxc CRM Notification</h1>
+                        <h1>🔔 Hjglobalfx CRM Notification</h1>
                         <p>Important update for your account</p>
                     </div>
                     <div class="content">
@@ -249,7 +249,7 @@ class NotificationService {
                         <h2>Hi ${userName}!</h2>
                         ${content}
                         <div class="footer">
-                            <p>This is an automated notification from Protradefxc CRM.</p>
+                            <p>This is an automated notification from Hjglobalfx CRM.</p>
                             <p>If you have any questions, please contact our support team.</p>
                         </div>
                     </div>

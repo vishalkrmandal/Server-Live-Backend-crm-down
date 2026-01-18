@@ -31,7 +31,7 @@ class EmailService {
             }
 
             const mailOptions = {
-                from: `"Protradefxc" <${config.EMAIL_FROM}>`,
+                from: `"Hjglobalfx" <${config.EMAIL_FROM}>`,
                 to,
                 subject,
                 html,

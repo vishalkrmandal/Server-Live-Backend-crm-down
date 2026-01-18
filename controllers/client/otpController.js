@@ -95,7 +95,7 @@ exports.sendWithdrawalOTP = async (req, res, next) => {
                         </div>
 
                         <div class="footer">
-                            <p>This is an automated notification from Protradefxc CRM.</p>
+                            <p>This is an automated notification from Hjglobalfx CRM.</p>
                             <p>If you have any questions, please contact our support team.</p>
                         </div>
                     </div>
@@ -106,7 +106,7 @@ exports.sendWithdrawalOTP = async (req, res, next) => {
 
         await emailService.sendEmail({
             to: user.email,
-            subject: 'Withdrawal OTP Verification - Protradefxc',
+            subject: 'Withdrawal OTP Verification - Hjglobalfx',
             html: emailTemplate
         });
 
@@ -249,7 +249,7 @@ exports.resendWithdrawalOTP = async (req, res, next) => {
 
         await emailService.sendEmail({
             to: user.email,
-            subject: 'Withdrawal OTP Verification (Resent) - Protradefxc',
+            subject: 'Withdrawal OTP Verification (Resent) - Hjglobalfx',
             html: emailTemplate
         });
 
