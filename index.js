@@ -47,6 +47,7 @@ const adminIBWithdrawalRoutes = require('./routes/admin/ibWithdrawalRoutes');
 const dailyPerformanceRoutes = require('./routes/client/dailyPerformanceRoutes');
 const copyRoutes = require('./routes/copyRoutes');
 const otpRoutes = require('./routes/client/otpRoutes');
+const adminMailRoutes = require('./routes/admin/mailRoutes');
 
 // Import the new commission routes
 const commissionRoutes = require('./routes/client/commissionRoutes');
@@ -126,6 +127,16 @@ if (config.NODE_ENV === 'production') {
 // Serve static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Create uploads directories if they don't exist
+const fs = require('fs');
+const uploadDirs = ['uploads/banners', 'uploads/mail-attachments'];
+uploadDirs.forEach(dir => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+});
+
+
 // Health check route
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -177,7 +188,7 @@ app.use('/api/admin/transactions', adminTransactionRoutes);
 app.use('/api/ib-configurations', ibConfigurationRoutes);
 app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/admin/ib-withdrawals', adminIBWithdrawalRoutes);
-
+app.use('/api/admin/mail', adminMailRoutes);
 
 // Client Routes
 app.use('/api/accounts', accountRoutes);
