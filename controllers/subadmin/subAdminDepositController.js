@@ -8,6 +8,7 @@ const fs = require('fs');
 const ExcelJS = require('exceljs');
 const PDFDocument = require('pdfkit');
 const docx = require('docx');
+const { metaApi } = require('../../api/metaApi');
 const { Document, Paragraph, Table, TableRow, TableCell, TextRun } = docx;
 require('dotenv').config();
 
@@ -292,7 +293,6 @@ exports.approveDeposit = async (req, res) => {
 
         try {
             // Make deposit through external API
-            const depositApiUrl = `${process.env.MT5_API_URL}/MakeDepositBalance`;
             const depositParams = {
                 Manager_Index: managerIndex,
                 MT5Account: mt5Account,
@@ -300,21 +300,33 @@ exports.approveDeposit = async (req, res) => {
                 Comment: `Deposit approval - ID: ${deposit._id}`
             };
 
-            const depositResponse = await axios.get(depositApiUrl, { params: depositParams });
+            console.log('Making deposit API call:', depositParams);
+
+            const depositResponse = await metaApi.get(`/MakeDepositBalance`, {
+                params: depositParams,
+            });
+
+            console.log('Deposit API Response:', depositResponse.data);
 
             if (!depositResponse.data || depositResponse.data.error) {
                 throw new Error(`Deposit API failed: ${depositResponse.data?.message || 'Unknown error'}`);
             }
 
             // Get updated balance
-            const balanceApiUrl = `${process.env.MT5_API_URL}/GetUserInfo`;
             const balanceParams = {
                 Manager_Index: managerIndex,
                 MT5Account: mt5Account
             };
 
-            const balanceResponse = await axios.get(balanceApiUrl, { params: balanceParams });
+            console.log('Making balance check API call:', balanceParams);
 
+            const balanceResponse = await metaApi.get(`/GetUserInfo`, {
+                params: balanceParams,
+            });
+
+            console.log('Balance API Response:', balanceResponse.data);
+
+            // Check if balance API was successful
             if (!balanceResponse.data || balanceResponse.data.error) {
                 throw new Error(`Balance API failed: ${balanceResponse.data?.message || 'Unknown error'}`);
             }
@@ -335,6 +347,14 @@ exports.approveDeposit = async (req, res) => {
             deposit.bonus = bonus || 0;
             deposit.remarks = remarks || '';
             await deposit.save();
+
+            // Trigger notifications
+            if (req.notificationTriggers) {
+                await req.notificationTriggers.handleDepositStatusChange(
+                    deposit.toObject(),
+                    'Pending' // Previous status before approval
+                );
+            }
 
             await deposit.populate('user', 'firstname lastname email');
 
