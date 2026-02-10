@@ -57,6 +57,18 @@ const WithdrawalSchema = new mongoose.Schema({
     remarks: {
         type: String,
         default: ''
+    },
+    mt5Ticket: {
+        type: String
+    },
+    mt5TransactionId: {
+        type: String
+    },
+    processedAmount: {
+        type: Number
+    },
+    mt5ApiResponse: {
+        type: mongoose.Schema.Types.Mixed
     }
 }, { timestamps: true });
 

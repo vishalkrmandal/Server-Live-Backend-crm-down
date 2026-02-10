@@ -75,6 +75,7 @@ exports.approveWithdrawal = async (req, res) => {
             withdrawal.amount,
             `Withdrawal approval for ${withdrawal.user.firstname} ${withdrawal.user.lastname}`
         );
+        console.log('MT5 Withdraw API Response:', mt5Response);
 
         if (!mt5Response.success) {
             return res.status(400).json({
@@ -109,6 +110,7 @@ exports.approveWithdrawal = async (req, res) => {
         withdrawal.mt5Ticket = mt5Response.data.Ticket;
         withdrawal.mt5TransactionId = mt5Response.data.Ticket;
         withdrawal.processedAmount = mt5Response.data.Amount;
+        withdrawal.mt5ApiResponse = mt5Response.data; // Store complete MT5 response
         await withdrawal.save();
 
         // Populate user data for notifications
@@ -194,6 +196,11 @@ exports.rejectWithdrawal = async (req, res) => {
         withdrawal.status = 'Rejected';
         withdrawal.rejectedDate = new Date();
         withdrawal.remarks = remarks;
+        withdrawal.mt5ApiResponse = {
+            status: 'rejected',
+            message: remarks,
+            rejectedBy: 'admin'
+        }; // Store rejection info
         await withdrawal.save();
 
         // Populate user data for notifications
@@ -238,6 +245,8 @@ async function callMT5WithdrawAPI(mt5Account, amount, comment) {
         const response = await metaApi.get(`/MakeWithdrawBalance`, {
             params
         });
+
+        console.log('MT5 Withdraw API Response:', response.data);
 
 
 
