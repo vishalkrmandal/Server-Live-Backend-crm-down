@@ -42,6 +42,20 @@ exports.createWithdrawal = async (req, res, next) => {
             });
         }
 
+        // Check if there's already a pending withdrawal for this MT5 account
+        const existingPendingWithdrawal = await Withdrawal.findOne({
+            account: accountId,
+            status: 'Pending'
+        });
+
+        if (existingPendingWithdrawal) {
+            return res.status(400).json({
+                success: false,
+                message: 'You already have a pending withdrawal request for this account. Please wait for it to be processed.',
+                hasPendingWithdrawal: true
+            });
+        }
+
         // const checkTradesUrl = `${process.env.MT5_API_URL}/GetOpenTradeByAccount?Manager_Index=${process.env.Manager_Index}&MT5Accont=${account.mt5Account}`;
         const tradesResponse = await metaApi.get(`/GetOpenTradeByAccount`, {
             params: {
